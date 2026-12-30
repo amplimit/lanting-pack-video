@@ -41,7 +41,8 @@ To check, send the agent a short video and ask what is said and shown in it.
 `sudo lanting pack update video` installs a newer release. Agents use it once
 they are restarted; until then they keep the version they started with, which
 stays on disk until the next update. An update that fails leaves the installed
-version working. Sites change and break older versions of yt-dlp: if downloads
+version working. An agent keeps the skill's text it got when the pack was
+enabled for it: disable and enable the pack to renew it. Sites change and break older versions of yt-dlp: if downloads
 start to fail, look for a newer release.
 
 ## Network
@@ -79,10 +80,10 @@ Before 0.1.0 this pack was installed with `sudo ./setup.sh`, mounts written in
 2. For each agent that has the skill, remove the skill `video` (on its skills
    page, or by moving `skills/video` out of its workspace), then enable the pack.
    Enabling leaves a `skills/video` that is there as it is, with the old text.
-3. Take the pack's entry out of `/etc/lanting/components.toml`, and the
-   `[[extra_mounts]]` of `/opt/lanting/ffmpeg` and `/opt/lanting/watch` out of
-   `config.toml`. Until then they do no harm. The gateway reads `config.toml`
-   when it next restarts.
+3. Take the `[[extra_mounts]]` of `/opt/lanting/ffmpeg` and
+   `/opt/lanting/watch` out of `config.toml`, which the gateway reads when it
+   next restarts. Until then they do no harm, and neither does the pack's entry
+   in `/etc/lanting/components.toml`.
 
 ## From source
 

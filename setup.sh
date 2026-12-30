@@ -47,8 +47,10 @@ PACK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMAND=/usr/local/bin/lanting-watch
 # The host's python3, which agents see too.
 PYTHON=/usr/bin/python3
-# Room for the downloads and a version beside the one in use.
-NEEDED_MB=750
+# MB of room for the downloads of each and a version beside the one in use.
+# The README says what a first install needs: both, one after the other.
+FFMPEG_MB=700
+WATCH_MB=100
 WORK=""
 
 # shellcheck source=versions.sh
@@ -74,6 +76,10 @@ check_host() {
         err "yt-dlp needs Python 3.11 or later; $PYTHON is $("$PYTHON" -V 2>&1)"
         exit 1
     fi
+    if ! "$PYTHON" -I -S -c 'import compileall, lzma, zipfile' 2> /dev/null; then
+        err "$PYTHON lacks parts of its standard library: install the full package (Debian and Ubuntu: apt-get install python3)"
+        exit 1
+    fi
     glibc="$(getconf GNU_LIBC_VERSION 2> /dev/null | cut -d' ' -f2)" || true
     if [ -z "$glibc" ] || [ "$(printf '2.28\n%s\n' "$glibc" | sort -V | head -n 1)" != 2.28 ]; then
         err "ffmpeg needs glibc 2.28 or later; this host has ${glibc:-none}"
@@ -97,8 +103,8 @@ check_host() {
 check_space() {
     local available
     available="$(df -Pm /opt/lanting | awk 'NR == 2 {print $4}')"
-    if [ "$available" -lt "$NEEDED_MB" ]; then
-        err "$available MB free in /opt/lanting; the install needs $NEEDED_MB MB"
+    if [ "$available" -lt "$1" ]; then
+        err "$available MB free in /opt/lanting; the install needs $1 MB"
         exit 1
     fi
 }
@@ -262,7 +268,7 @@ main() {
     if [ -n "$ffmpeg" ] && ffmpeg_works "/opt/lanting/$ffmpeg"; then
         log "ffmpeg ${FFMPEG_BUILD#ffmpeg-} is installed already"
     else
-        check_space
+        check_space "$FFMPEG_MB"
         make_ffmpeg "$WORK/ffmpeg" "$archive"
         echo "$ffmpeg_build" > "$WORK/ffmpeg/BUILD"
         chmod -R u=rwX,go=rX "$WORK/ffmpeg"
@@ -278,7 +284,7 @@ main() {
     if [ -n "$watch" ] && watch_works "/opt/lanting/$watch"; then
         log "claude-video $WATCH_VERSION and yt-dlp $YTDLP_VERSION are installed already"
     else
-        check_space
+        check_space "$WATCH_MB"
         make_watch "$WORK/watch"
         echo "$watch_build" > "$WORK/watch/BUILD"
         chmod -R u=rwX,go=rX "$WORK/watch"
