@@ -34,6 +34,8 @@ PREFIX: Path = ROOT.parent
 FFMPEG_BIN: Path = PREFIX / "ffmpeg" / "bin"
 FONT: Path = PREFIX / "ffmpeg" / "fonts" / "DejaVuSansMono-Bold.ttf"
 LAUNCHERS: Path = ROOT / "bin"
+# yt-dlp and yt-dlp-ejs, unpacked from their wheels.
+PACKAGES: Path = ROOT / "python"
 
 # ffmpeg starts threads per CPU it may use; the agent's process count is capped
 # (64 by default) and its runtime already holds many of them.
@@ -348,15 +350,17 @@ def ytdlp_arguments(args: list[str]) -> list[str]:
 
 
 def run_ytdlp(args: list[str]) -> NoReturn:
-    python: str = str(ROOT / "venv" / "bin" / "python")
-    os.execv(python, [python, "-I", "-m", "yt_dlp", *ytdlp_arguments(args)])
+    sys.path.insert(0, str(PACKAGES))
+    import yt_dlp
+    yt_dlp.main(ytdlp_arguments(args))
+    raise SystemExit(0)
 
 
 def main() -> int:
     if sys.argv[1:2] == ["--yt-dlp"]:
         run_ytdlp(sys.argv[2:])
     if not (SCRIPTS / "watch.py").is_file():
-        fail(f"the /watch scripts are not at {SCRIPTS}: run lanting-pack-video's setup.sh")
+        fail(f"the /watch scripts are not at {SCRIPTS}: the pack is not installed whole")
     limit_cpus()
     prepare_environment()
     args: list[str] = checked_arguments(sys.argv[1:])

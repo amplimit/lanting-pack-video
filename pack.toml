@@ -1,0 +1,27 @@
+# What `lanting pack` installs and what an agent gets once the pack is
+# enabled for it: docs/en/packs.md in amplimit/lanting.
+name = "video"
+version = "0.1.0"
+lanting = "0.4.5"
+installer = "setup.sh"
+uninstaller = "uninstall.sh"
+skills = ["SKILL.md"]
+# lanting-watch downloads a video given as a URL from the agent's sandbox.
+network = true
+
+[description]
+en = "Takes a video apart with ffmpeg and claude-video: frames and contact sheets to look at, captions, sound to transcribe, and clips. From a file or a URL."
+zh = "让 Agent 看视频：用 ffmpeg 和 claude-video 抽取画面和字幕，取出声音供转写，也能剪辑片段。视频可以是文件，也可以是网址。"
+
+[limits]
+# Frames of a 4K video take about 190 MB, of a 1080p one 50 MB.
+memory_mb = 512
+# yt-dlp or ffmpeg add up to about 20 to the agent's own, which grow with the
+# host's CPUs: 12 on 4 of them, over 50 seen on a large host.
+pids_max = 128
+
+[[mounts]]
+path = "/opt/lanting/ffmpeg"
+
+[[mounts]]
+path = "/opt/lanting/watch"
