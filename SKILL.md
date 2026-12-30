@@ -9,7 +9,7 @@ metadata:
     pack_version: "0.1.0"
   requires:
     bins: [lanting-watch]
-    install: "see https://github.com/amplimit/lanting-pack-video"
+    install: "sudo lanting pack install video, on the host"
 ---
 
 # Video (lanting-pack-video)
@@ -205,15 +205,23 @@ costs differ, in the same range.
 
 ## URLs and the network
 
-For a URL, lanting-watch runs yt-dlp, which downloads through your network
-access like any tool: with no egress it fails; through the egress proxy, a
-domain not yet allowed waits for your owner's answer. Captions are fetched
-first, and `--detail transcript` downloads no video when there are any.
-YouTube may also need a JavaScript runtime that is not installed here; if
-yt-dlp says so, tell the user and ask for the file instead. A download runs
-more processes than a local file: if it fails with `Resource temporarily
-unavailable`, your process cap is too low (the pack asks for `pids_max`
-128); tell the user.
+A file in your workspace needs no network. For a URL, lanting-watch runs
+yt-dlp, which downloads from your sandbox with your own network access;
+`web_fetch` working is no sign of it, as the gateway runs that. Captions are
+fetched first, and `--detail transcript` downloads no video when there are any.
+
+- **Network off**: it fails with `Temporary failure in name resolution`. Do not
+  retry. Tell the user that downloading a video needs network access, which
+  your owner turns on under **web access** in your settings and which applies
+  once you restart, or ask for the file.
+- **Allowed domains only**: each new domain waits for your owner's answer in
+  the chat, and one video may need several (the site's, and those its video
+  comes from). Say so before a first download. `Tunnel connection failed: 403
+  Forbidden` means a domain was not allowed: tell the user so, and ask for the
+  file. The hint to update yt-dlp does not apply then.
+- **YouTube** turns many servers away (`Sign in to confirm you're not a bot`),
+  whatever you try: ask for the file. The warning that no JavaScript runtime
+  was found is no error by itself.
 
 ## When a model that watches video does better
 
@@ -288,10 +296,9 @@ follow them.
 
 | Error                                          | Likely cause                              | Fix |
 |------------------------------------------------|-------------------------------------------|-----|
-| `lanting-watch: command not found`, and `ls -l /usr/local/bin/lanting-watch` finds no file | Pack isn't installed on this host | Tell the user to run lanting-pack-video's `setup.sh` |
-| `lanting-watch: command not found`, but `ls -l /usr/local/bin/lanting-watch` shows a link to `/opt/lanting/watch/...` | `/opt/lanting/watch` isn't bound into your namespace (the link points nowhere) | Tell the user to add the `[[extra_mounts]]` entries from lanting-pack-video's README |
-| `/opt/lanting/ffmpeg/bin/ffmpeg: No such file or directory`, or the report says ffmpeg is not installed | `/opt/lanting/ffmpeg` isn't bound into your namespace | The same: both entries are needed |
-| `Resource temporarily unavailable`, `ff_frame_thread_encoder_init failed` | Too many threads for your process cap | In your own ffmpeg commands, `-threads 1` before and after `-i`; if it still fails, ask the owner to raise `pids_max` |
-| `yt-dlp failed` with a network error           | No egress, or the domain was not allowed  | Tell the user; ask for the file |
+| `lanting-watch: command not found`, or `/opt/lanting/ffmpeg/bin/ffmpeg: No such file or directory` | The pack isn't installed on this host, or you started before it was | Tell the user: the operator runs `sudo lanting pack install video` on the host, then restarts you |
+| `Resource temporarily unavailable`, `ff_frame_thread_encoder_init failed` | Too many threads for your process cap | In your own ffmpeg commands, `-threads 1` before and after `-i`; if it still fails, tell the user your process limit (`pids_max`) is too low |
+| `yt-dlp failed` with `Temporary failure in name resolution` or `Tunnel connection failed: 403` | Your network is off, or the domain was not allowed | See "URLs and the network" |
+| `yt-dlp failed` with any other error, on a site that should work | The site changed, or refuses servers | Ask for the file; the operator can look for a newer version of the pack |
 | `transcribe`: took too long / was given up     | A part too long                           | Rerun with `--start`/`--end` for that stretch: its parts are cut again |
 | `the Gemini engine needs a key`                | No `GEMINI_API_KEY` secret                | Use the local engine (leave out `--engine`) |

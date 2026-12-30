@@ -3,12 +3,14 @@ Copyright 2026 Amplimit
 
 Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This pack installs, or ships, the following third-party software.
+setup.sh downloads the following third-party software from its makers and
+installs it, unchanged; only the font and the licence texts are shipped in
+the pack.
 
 ------------------------------------------------------------------------
-/watch skill (claude-video), installed by setup.sh at commit
-03ceb42f7fa2c4439aca01752118044baabffb8f under /opt/lanting/watch/upstream,
-unchanged; lanting_watch.py runs it.
+/watch skill (claude-video) 0.3.2, commit
+03ceb42f7fa2c4439aca01752118044baabffb8f, installed under
+/opt/lanting/watch/upstream; lanting_watch.py runs it.
 https://github.com/bradautomates/claude-video
 
 MIT License
@@ -34,9 +36,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ------------------------------------------------------------------------
-yt-dlp 2026.10.26 (The Unlicense) and yt-dlp-ejs 0.8.0 (Unlicense AND MIT
-AND ISC), installed by setup.sh from PyPI into /opt/lanting/watch/venv; each
-wheel carries its licence files.
+yt-dlp 2026.12.12 (The Unlicense) and yt-dlp-ejs 0.9.0 (Unlicense AND MIT
+AND ISC), from PyPI, installed under /opt/lanting/watch/python with the
+licence files their wheels carry.
 https://github.com/yt-dlp/yt-dlp
 https://github.com/yt-dlp/ejs
 
@@ -50,9 +52,8 @@ https://github.com/dejavu-fonts/dejavu-fonts
 
 ------------------------------------------------------------------------
 FFmpeg 9.0.2 (n9.0.2-39-g7adfbe40dc), the LGPL build of FFmpeg-Builds
-release autobuild-2026-10-31-12-59, downloaded by setup.sh into
-/opt/lanting/ffmpeg; not shipped in this repository. GNU Lesser General Public
-License, version 3 or later; its text is installed as
+release autobuild-2026-10-31-12-59, installed under /opt/lanting/ffmpeg.
+GNU Lesser General Public License, version 3 or later; its text is installed as
 /opt/lanting/ffmpeg/LICENSE.txt, and the GPL v3 text it refers to (licenses/GPL-3.0.txt
 here) as /opt/lanting/ffmpeg/COPYING.GPLv3. Source: https://git.ffmpeg.org/ffmpeg.git and
 https://github.com/FFmpeg-Builds/FFmpeg-Builds.
